@@ -1,14 +1,153 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>proyecto-programacion-iii</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoEnvíos S.A. - Sistema de Gestión Logística</title>
+    <!-- Enlace a la hoja de estilos CSS (Arquitectura CSS moderna con variables en :root) -->
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+    <!-- Bloque de degradación declarada para usuarios sin JavaScript -->
+    <noscript>
+        <div class="alerta-noscript" role="alert">
+            <strong>Atención:</strong> Esta aplicación web (EcoEnvíos) requiere JavaScript habilitado para funcionar correctamente y optimizar el rendimiento bajo criterios de sostenibilidad digital. Por favor, active JavaScript en su navegador.
+        </div>
+    </noscript>
+
+    <!-- Encabezado principal de la aplicación -->
+    <header class="site-header">
+        <h1>EcoEnvíos S.A. - Panel de Control Logístico</h1>
+        <nav aria-label="Menú principal de navegación" class="site-nav">
+            <ul>
+                <li><a href="#registro" aria-current="page">Registro</a></li>
+                <li><a href="#clientes">Clientes</a></li>
+                <li><a href="#despacho">Despacho</a></li>
+                <li><a href="#seguimiento">Seguimiento</a></li>
+                <li><a href="#inventario">Inventario</a></li>
+                <li><a href="#panel">Panel y Métricas</a></li>
+                <li><a href="#configuracion">Configuración</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenedor principal de la vista -->
+    <main class="site-main">
+
+        <!-- M1: Registro de solicitudes de envío -->
+        <section id="registro" class="modulo-seccion">
+            <h2>Registro de Solicitudes de Envío</h2>
+            <p>Complete los datos requeridos para registrar una nueva encomienda bajo criterios de sostenibilidad.</p>
+            
+            <form id="form-registro-envio" novalidate>
+                <!-- Agrupación de datos del Remitente -->
+                <fieldset>
+                    <legend>Datos del Remitente</legend>
+                    
+                    <div class="form-group">
+                        <label for="remitente-id">Identificación del Remitente:</label>
+                        <input type="text" id="remitente-id" name="remitenteId" required 
+                               pattern="^\d{1}-\d{4}-\d{4}$" 
+                               placeholder="Ej: 1-1111-1111" 
+                               autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="remitente-tel">Teléfono:</label>
+                        <input type="tel" id="remitente-tel" name="remitenteTel" required 
+                               pattern="^\d{4}-\d{4}$" 
+                               placeholder="Ej: 8888-8888" 
+                               autocomplete="tel">
+                    </div>
+                </fieldset>
+
+                <!-- Agrupación de datos del Paquete -->
+                <fieldset>
+                    <legend>Detalles y Dimensiones del Paquete</legend>
+                    
+                    <div class="form-group">
+                        <label for="peso-real">Peso Real (kg):</label>
+                        <input type="number" id="peso-real" name="pesoReal" required 
+                               min="0.1" max="100.0" step="0.1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dim-largo">Largo (cm):</label>
+                        <input type="number" id="dim-largo" name="dimLargo" required min="1" max="300">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dim-ancho">Ancho (cm):</label>
+                        <input type="number" id="dim-ancho" name="dimAncho" required min="1" max="300">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dim-alto">Alto (cm):</label>
+                        <input type="number" id="dim-alto" name="dimAlto" required min="1" max="300">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tipo-contenido">Tipo de Contenido:</label>
+                        <select id="tipo-contenido" name="tipoContenido" required>
+                            <option value="">Seleccione una opción</option>
+                            <option value="general">General</option>
+                            <option value="fragil">Frágil</option>
+                            <option value="frio">Cadena de Frío</option>
+                        </select>
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="btn-primario">Calcular Tarifa y Registrar</button>
+            </form>
+        </section>
+
+        <!-- Región dinámica para notificaciones, errores y alertas de inventario (Accesibilidad aria-live) -->
+        <aside id="mensajes-sistema" class="aria-live-container" aria-live="polite" aria-atomic="true">
+            <!-- Los mensajes generados dinámicamente por JS se inyectan aquí -->
+        </aside>
+
+        <!-- M6 & M7: Ejemplo de tabla semántica correcta -->
+        <section id="inventario" class="modulo-seccion">
+            <h2>Inventario en Centro de Distribución</h2>
+            <p>Listado actual de paquetes almacenados en bodega ordenados por antigüedad.</p>
+            
+            <div class="tabla-contenedor">
+                <table>
+                    <caption>Estado actual del inventario en sucursales y centro de distribución</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Código de Guía</th>
+                            <th scope="col">Sucursal Origen</th>
+                            <th scope="col">Sucursal Destino</th>
+                            <th scope="col">Peso Facturable (kg)</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Ejemplo de fila inyectada dinámicamente -->
+                        <tr>
+                            <td>ENV-2026-00001</td>
+                            <td>SJO-01</td>
+                            <td>LIM-01</td>
+                            <td>12.5</td>
+                            <td>En Bodega</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página institucional -->
+    <site-footer class="site-footer">
+        <footer>
+            <p>&copy; 2026 EcoEnvíos S.A. - Sistema de Gestión Logística de Bajo Impacto (Green-Logistics). Universidad Internacional de las Américas (UIA).</p>
+        </footer>
+    </site-footer>
+
+    <!-- Script principal en módulos ES6 -->
+    <script type="module" src="js/main.js"></script>
+</body>
 </html>
-<p>Desarrollado por Grupo#4</p>
