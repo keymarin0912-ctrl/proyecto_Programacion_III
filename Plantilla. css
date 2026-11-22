@@ -1,0 +1,366 @@
+/* 1. Variables de diseño (Escalas, tipografía, espaciado y tema claro base) */
+:root {
+  /* Tipografía */
+  --fuente-base: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --tamano-xs: 0.75rem;
+  --tamano-sm: 0.875rem;
+  --tamano-md: 1rem;
+  --tamano-lg: 1.25rem;
+  --tamano-xl: 1.5rem;
+  --interlineado: 1.5;
+
+  /* Espaciado */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+
+  /* Radios y bordes */
+  --radio-sm: 0.25rem;
+  --radio-md: 0.5rem;
+  --ancho-borde: 1px;
+
+  /* Paleta tema claro (contraste >= 4.5:1 en texto normal) */
+  --color-fondo: #f6f8f7;
+  --color-superficie: #ffffff;
+  --color-superficie-alt: #eef2ef;
+  --color-texto: #14201a;
+  --color-texto-muted: #42544b;
+  --color-borde: #b8c7bf;
+  --color-primario: #1b5e20;
+  --color-primario-texto: #ffffff;
+  --color-acento: #0d47a1;
+  --color-exito: #1b5e20;
+  --color-alerta: #8d4004;
+  --color-error: #a61b1b;
+  --color-foco: #0d47a1;
+}
+
+/* Tema oscuro automático según preferencia del sistema */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --color-fondo: #0f1612;
+    --color-superficie: #18221c;
+    --color-superficie-alt: #212e26;
+    --color-texto: #eef4f0;
+    --color-texto-muted: #b3c4ba;
+    --color-borde: #394d42;
+    --color-primario: #4caf50;
+    --color-primario-texto: #0b140d;
+    --color-acento: #64b5f6;
+    --color-exito: #66bb6a;
+    --color-alerta: #ffb74d;
+    --color-error: #ef5350;
+    --color-foco: #90caf9;
+  }
+}
+
+/* Selección manual persistente entre sesiones (claro / oscuro) */
+:root[data-tema="claro"] {
+  --color-fondo: #f6f8f7;
+  --color-superficie: #ffffff;
+  --color-superficie-alt: #eef2ef;
+  --color-texto: #14201a;
+  --color-texto-muted: #42544b;
+  --color-borde: #b8c7bf;
+  --color-primario: #1b5e20;
+  --color-primario-texto: #ffffff;
+  --color-acento: #0d47a1;
+  --color-exito: #1b5e20;
+  --color-alerta: #8d4004;
+  --color-error: #a61b1b;
+  --color-foco: #0d47a1;
+}
+
+:root[data-tema="oscuro"] {
+  --color-fondo: #0f1612;
+  --color-superficie: #18221c;
+  --color-superficie-alt: #212e26;
+  --color-texto: #eef4f0;
+  --color-texto-muted: #b3c4ba;
+  --color-borde: #394d42;
+  --color-primario: #4caf50;
+  --color-primario-texto: #0b140d;
+  --color-acento: #64b5f6;
+  --color-exito: #66bb6a;
+  --color-alerta: #ffb74d;
+  --color-error: #ef5350;
+  --color-foco: #90caf9;
+}
+
+/* 2. Reglas base y accesibilidad */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  line-height: var(--interlineado);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--fuente-base);
+  font-size: var(--tamano-md);
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+/* Foco visible obligatorio para navegación por teclado */
+:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* Respeto a preferencias de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}
+
+/* 3. Layout global del dashboard con CSS Grid (Mobile-First) */
+.app-layout {
+  display: grid;
+  grid-template-areas:
+    "encabezado"
+    "navegacion"
+    "principal"
+    "pie";
+  grid-template-columns: 1fr;
+  min-height: 100vh;
+}
+
+.app-encabezado {
+  grid-area: encabezado;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  background-color: var(--color-superficie);
+  border-bottom: var(--ancho-borde) solid var(--color-borde);
+}
+
+.app-navegacion {
+  grid-area: navegacion;
+  background-color: var(--color-superficie-alt);
+  border-bottom: var(--ancho-borde) solid var(--color-borde);
+  padding: var(--espacio-2) var(--espacio-4);
+}
+
+.app-navegacion__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-principal {
+  grid-area: principal;
+  padding: var(--espacio-4);
+}
+
+.app-pie {
+  grid-area: pie;
+  padding: var(--espacio-4);
+  background-color: var(--color-superficie);
+  border-top: var(--ancho-borde) solid var(--color-borde);
+  color: var(--color-texto-muted);
+  font-size: var(--tamano-sm);
+}
+
+/* 4. Componentes internos con Flexbox y Grid */
+.grupo-campos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  margin-bottom: var(--espacio-4);
+}
+
+.barra-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  align-items: end;
+  margin-bottom: var(--espacio-4);
+}
+
+.rejilla-tarjetas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espacio-4);
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+  background-color: var(--color-superficie);
+  border: var(--ancho-borde) solid var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+/* 5. Formularios y estados interactivos */
+.campo-entrada {
+  width: 100%;
+  padding: var(--espacio-2) var(--espacio-3);
+  font-family: inherit;
+  font-size: var(--tamano-md);
+  color: var(--color-texto);
+  background-color: var(--color-superficie);
+  border: var(--ancho-borde) solid var(--color-borde);
+  border-radius: var(--radio-sm);
+}
+
+.campo-entrada:invalid {
+  border-color: var(--color-error);
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-4);
+  font-family: inherit;
+  font-size: var(--tamano-sm);
+  font-weight: 600;
+  border: var(--ancho-borde) solid transparent;
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+.boton--primario {
+  background-color: var(--color-primario);
+  color: var(--color-primario-texto);
+}
+
+.boton--primario:hover {
+  filter: brightness(0.92);
+}
+
+.boton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 6. Tablas de datos */
+.tabla-contenedor {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tabla-datos {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--color-superficie);
+}
+
+.tabla-datos th,
+.tabla-datos td {
+  padding: var(--espacio-2) var(--espacio-3);
+  border-bottom: var(--ancho-borde) solid var(--color-borde);
+  text-align: left;
+}
+
+.tabla-datos th {
+  background-color: var(--color-superficie-alt);
+  font-size: var(--tamano-sm);
+}
+
+/* 7. Visualizaciones HTML + CSS puros (M8 / RF-50) */
+.grafico-barras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.grafico-barras__pista {
+  width: 100%;
+  height: var(--espacio-4);
+  background-color: var(--color-superficie-alt);
+  border-radius: var(--radio-sm);
+  overflow: hidden;
+}
+
+.grafico-barras__relleno {
+  height: 100%;
+  width: var(--porcentaje, 0%);
+  background-color: var(--color-primario);
+}
+
+.barra-apilada {
+  display: flex;
+  width: 100%;
+  height: var(--espacio-6);
+  border-radius: var(--radio-sm);
+  overflow: hidden;
+}
+
+.barra-apilada__segmento {
+  width: var(--porcentaje, 0%);
+  height: 100%;
+}
+
+/* 8. Puntos de quiebre (Mobile-First hacia arriba) */
+@media (min-width: 48rem) {
+  .rejilla-tarjetas {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .app-layout {
+    grid-template-areas:
+      "encabezado encabezado"
+      "navegacion principal"
+      "pie pie";
+    grid-template-columns: 16rem 1fr;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .app-navegacion {
+    border-right: var(--ancho-borde) solid var(--color-borde);
+    border-bottom: none;
+  }
+
+  .app-navegacion__lista {
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 80rem) {
+  .rejilla-tarjetas {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* 9. Hoja de estilos de impresión (ficha y guía de despacho) */
+@media print {
+  .app-navegacion,
+  .barra-filtros,
+  .boton,
+  .app-pie {
+    display: none;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #000000;
+  }
+}
