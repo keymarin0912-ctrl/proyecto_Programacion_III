@@ -1,153 +1,276 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-perfil="agente-servicio">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoEnvíos S.A. - Sistema de Gestión Logística</title>
-    <!-- Enlace a la hoja de estilos CSS (Arquitectura CSS moderna con variables en :root) -->
-    <link rel="stylesheet" href="css/estilos.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoEnvíos S.A. - Sistema de Gestión Logística</title>
+  <!-- Hoja de estilos externa con variables en :root y reglas RBAC de ocultamiento estricto -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="assets/logo.png" type="image/png">
 </head>
+
 <body>
+  <!-- Degradación declarada si JavaScript está deshabilitado -->
+  <noscript>
+    <aside class="alerta-noscript" role="alert">
+      <strong>Atención:</strong> EcoEnvíos S.A. requiere JavaScript habilitado para funcionar correctamente bajo criterios de sostenibilidad digital.
+    </aside>
+  </noscript>
 
-    <!-- Bloque de degradación declarada para usuarios sin JavaScript -->
-    <noscript>
-        <div class="alerta-noscript" role="alert">
-            <strong>Atención:</strong> Esta aplicación web (EcoEnvíos) requiere JavaScript habilitado para funcionar correctamente y optimizar el rendimiento bajo criterios de sostenibilidad digital. Por favor, active JavaScript en su navegador.
+  <!-- Encabezado principal con marca, enlaces filtrados por rol y alternancia de tema -->
+  <header class="site-header">
+    <a href="#inicio" class="brand-link" aria-label="Inicio EcoEnvíos S.A.">
+      <img src="assets/Logo (sin fondo).png" alt="Logo de EcoEnvíos S.A." class="logo">
+      <span>EcoEnvíos S.A.</span>
+    </a>
+
+    <!-- Cada enlace tiene data-rol para que solo se muestren los del perfil activo -->
+    <nav class="site-nav" aria-label="Navegación del perfil activo">
+      <ul class="nav-list">
+        <li class="nav-item" data-rol="agente-servicio"><a href="#registro" class="nav-link">Registro y Cotización</a></li>
+        <li class="nav-item" data-rol="agente-servicio"><a href="#clientes" class="nav-link">Clientes</a></li>
+        <li class="nav-item" data-rol="encargado-bodega"><a href="#inventario" class="nav-link">Inventario</a></li>
+        <li class="nav-item" data-rol="encargado-bodega"><a href="#seguimiento" class="nav-link">Seguimiento</a></li>
+        <li class="nav-item" data-rol="supervisor-operaciones"><a href="#despacho" class="nav-link">Despacho</a></li>
+        <li class="nav-item" data-rol="supervisor-operaciones"><a href="#metricas" class="nav-link">Métricas</a></li>
+        <li class="nav-item" data-rol="supervisor-operaciones"><a href="#configuracion" class="nav-link">Configuración</a></li>
+      </ul>
+    </nav>
+
+    <button type="button" id="btn-tema" class="btn-tema" aria-pressed="false" aria-label="Cambiar entre modo claro y modo oscuro">
+     <img src="assets/Sol_Negro_Redondo.png" alt="" class="btn-tema__icono">
+    </button>
+  </header>
+
+  <main id="panel" class="dashboard-grid">
+    <!-- Selector único de perfil operativo (Sección 1.3 del enunciado - Sin autenticación) -->
+    <section class="barra-perfil modulo-panel" aria-labelledby="titulo-perfil">
+      <div class="barra-perfil__encabezado">
+        <h2 id="titulo-perfil" class="seccion-titulo">Control de Acceso por Perfil (RBAC)</h2>
+        <div class="selector-perfil__opciones" role="group" aria-label="Seleccionar perfil de usuario">
+          <button type="button" class="btn-perfil" data-perfil="agente-servicio" aria-pressed="true">
+            Agente de servicio
+          </button>
+          <button type="button" class="btn-perfil" data-perfil="encargado-bodega" aria-pressed="false">
+            Encargado de bodega
+          </button>
+          <button type="button" class="btn-perfil" data-perfil="supervisor-operaciones" aria-pressed="false">
+            Supervisor de operaciones
+          </button>
         </div>
-    </noscript>
+      </div>
+      <p id="aviso-perfil" class="aviso-mensaje" aria-live="polite">
+        Vista activa: Agente de servicio — Registro de solicitudes, gestión de clientes y cotización frente al cliente.
+      </p>
+    </section>
 
-    <!-- Encabezado principal de la aplicación -->
-    <header class="site-header">
-        <h1>EcoEnvíos S.A. - Panel de Control Logístico</h1>
-        <nav aria-label="Menú principal de navegación" class="site-nav">
-            <ul>
-                <li><a href="#registro" aria-current="page">Registro</a></li>
-                <li><a href="#clientes">Clientes</a></li>
-                <li><a href="#despacho">Despacho</a></li>
-                <li><a href="#seguimiento">Seguimiento</a></li>
-                <li><a href="#inventario">Inventario</a></li>
-                <li><a href="#panel">Panel y Métricas</a></li>
-                <li><a href="#configuracion">Configuración</a></li>
-            </ul>
-        </nav>
-    </header>
+    <!-- Bloque Hero de bienvenida -->
+    <section id="inicio" class="hero-seccion modulo-panel" aria-labelledby="titulo-principal">
+      <h1 id="titulo-principal" class="hero-titulo">Bienvenido a EcoEnvíos S.A.</h1>
+      <p class="hero-subtitulo">Panel de control logístico de bajo impacto.</p>
+      <p class="hero-descripcion">
+        Registre encomiendas, supervise sucursales y gestione despachos con trazabilidad y eficiencia operativa.
+      </p>
+      <img src="assets/Logo (sin fondo).png" alt="Ilustración logística sostenible de EcoEnvíos S.A." class="hero-imagen">
+    </section>
 
-    <!-- Contenedor principal de la vista -->
-    <main class="site-main">
+    <!-- ======================================================================
+         VISTAS EXCLUSIVAS DEL PERFIL: AGENTE DE SERVICIO (M1, M2, M5)
+         Solo visibles cuando html[data-perfil="agente-servicio"]
+         ====================================================================== -->
+    <article id="registro" class="modulo-panel" data-rol="agente-servicio" aria-labelledby="titulo-registro">
+      <h2 id="titulo-registro" class="seccion-titulo">Registro y Cotización Ecológica (M1 / M5)</h2>
+      <p class="seccion-descripcion">
+        Registrar solicitudes rápido y sin errores, generar guía ENV-AAAA-NNNNN y cotizar frente al cliente.
+      </p>
 
-        <!-- M1: Registro de solicitudes de envío -->
-        <section id="registro" class="modulo-seccion">
-            <h2>Registro de Solicitudes de Envío</h2>
-            <p>Complete los datos requeridos para registrar una nueva encomienda bajo criterios de sostenibilidad.</p>
-            
-            <form id="form-registro-envio" novalidate>
-                <!-- Agrupación de datos del Remitente -->
-                <fieldset>
-                    <legend>Datos del Remitente</legend>
-                    
-                    <div class="form-group">
-                        <label for="remitente-id">Identificación del Remitente:</label>
-                        <input type="text" id="remitente-id" name="remitenteId" required 
-                               pattern="^\d{1}-\d{4}-\d{4}$" 
-                               placeholder="Ej: 1-1111-1111" 
-                               autocomplete="off">
-                    </div>
+      <form id="form-envio" class="form-envio" novalidate>
+        <fieldset class="grupo-campos">
+          <legend class="leyenda-grupo">Datos del cliente y paquete</legend>
 
-                    <div class="form-group">
-                        <label for="remitente-tel">Teléfono:</label>
-                        <input type="tel" id="remitente-tel" name="remitenteTel" required 
-                               pattern="^\d{4}-\d{4}$" 
-                               placeholder="Ej: 8888-8888" 
-                               autocomplete="tel">
-                    </div>
-                </fieldset>
+          <label for="identificacion-cliente" class="campo-etiqueta">Identificación del cliente</label>
+          <input type="text" id="identificacion-cliente" name="identificacionCliente" class="campo-entrada" required maxlength="11" pattern="^\d-\d{4}-\d{4}$" placeholder="1-1111-1111" autocomplete="off">
 
-                <!-- Agrupación de datos del Paquete -->
-                <fieldset>
-                    <legend>Detalles y Dimensiones del Paquete</legend>
-                    
-                    <div class="form-group">
-                        <label for="peso-real">Peso Real (kg):</label>
-                        <input type="number" id="peso-real" name="pesoReal" required 
-                               min="0.1" max="100.0" step="0.1">
-                    </div>
+          <label for="telefono-cliente" class="campo-etiqueta">Teléfono</label>
+          <input type="tel" id="telefono-cliente" name="telefonoCliente" class="campo-entrada" required maxlength="9" pattern="^\d{4}-\d{4}$" placeholder="8888-8888" autocomplete="tel">
 
-                    <div class="form-group">
-                        <label for="dim-largo">Largo (cm):</label>
-                        <input type="number" id="dim-largo" name="dimLargo" required min="1" max="300">
-                    </div>
+          <label for="codigo-postal" class="campo-etiqueta">Código postal destino</label>
+          <input type="text" id="codigo-postal" name="codigoPostal" class="campo-entrada" required maxlength="10" pattern="^\d{5}(-\d{4})?$" placeholder="10101" autocomplete="postal-code">
 
-                    <div class="form-group">
-                        <label for="dim-ancho">Ancho (cm):</label>
-                        <input type="number" id="dim-ancho" name="dimAncho" required min="1" max="300">
-                    </div>
+          <label for="sucursal-origen" class="campo-etiqueta">Sucursal de origen</label>
+          <select id="sucursal-origen" name="sucursalOrigen" class="campo-entrada" required>
+            <option value="SJO">San José Central (SJO)</option>
+            <option value="ALA">Alajuela (ALA)</option>
+            <option value="CAR">Cartago (CAR)</option>
+            <option value="HER">Heredia (HER)</option>
+          </select>
 
-                    <div class="form-group">
-                        <label for="dim-alto">Alto (cm):</label>
-                        <input type="number" id="dim-alto" name="dimAlto" required min="1" max="300">
-                    </div>
+          <label for="sucursal-destino" class="campo-etiqueta">Sucursal de destino</label>
+          <select id="sucursal-destino" name="sucursalDestino" class="campo-entrada" required>
+            <option value="ALA">Alajuela (ALA)</option>
+            <option value="SJO">San José Central (SJO)</option>
+            <option value="CAR">Cartago (CAR)</option>
+            <option value="HER">Heredia (HER)</option>
+          </select>
 
-                    <div class="form-group">
-                        <label for="tipo-contenido">Tipo de Contenido:</label>
-                        <select id="tipo-contenido" name="tipoContenido" required>
-                            <option value="">Seleccione una opción</option>
-                            <option value="general">General</option>
-                            <option value="fragil">Frágil</option>
-                            <option value="frio">Cadena de Frío</option>
-                        </select>
-                    </div>
-                </fieldset>
+          <label for="peso-real" class="campo-etiqueta">Peso real (kg)</label>
+          <input type="number" id="peso-real" name="pesoRealKg" class="campo-entrada" required min="0.1" max="50" step="0.1" value="2.5">
 
-                <button type="submit" class="btn-primario">Calcular Tarifa y Registrar</button>
-            </form>
+          <label for="tipo-contenido" class="campo-etiqueta">Tipo de contenido (RF-05)</label>
+          <select id="tipo-contenido" name="tipoContenido" class="campo-entrada" required>
+            <option value="general">General</option>
+            <option value="fragil">Frágil (+recargo)</option>
+            <option value="cadena-frio">Cadena de frío (solo refrigerado)</option>
+          </select>
+
+          <label for="modalidad-envio" class="campo-etiqueta">Modalidad de transporte</label>
+          <select id="modalidad-envio" name="modalidad" class="campo-entrada" required>
+            <option value="bicicleta-carga">Bicicleta de carga eléctrica (Eco)</option>
+            <option value="furgoneta-electrica">Furgoneta eléctrica refrigerada (Eco)</option>
+            <option value="camion-hibrido">Camión híbrido</option>
+          </select>
+        </fieldset>
+
+        <!-- Resumen previo y cotización en vivo (RF-06 / M5) -->
+        <section class="desglose-panel" aria-labelledby="titulo-resumen-previo">
+          <h3 id="titulo-resumen-previo" class="subseccion-titulo">Cotización y desglose previo</h3>
+          <p id="resumen-tarifa" class="aviso-mensaje" aria-live="polite"></p>
         </section>
 
-        <!-- Región dinámica para notificaciones, errores y alertas de inventario (Accesibilidad aria-live) -->
-        <aside id="mensajes-sistema" class="aria-live-container" aria-live="polite" aria-atomic="true">
-            <!-- Los mensajes generados dinámicamente por JS se inyectan aquí -->
-        </aside>
+        <div class="barra-acciones">
+          <button type="submit" id="btn-registrar-envio" class="btn-accion">Registrar envío</button>
+          <button type="button" id="btn-imprimir-guia" class="btn-secundario">Imprimir guía</button>
+        </div>
+      </form>
+    </article>
 
-        <!-- M6 & M7: Ejemplo de tabla semántica correcta -->
-        <section id="inventario" class="modulo-seccion">
-            <h2>Inventario en Centro de Distribución</h2>
-            <p>Listado actual de paquetes almacenados en bodega ordenados por antigüedad.</p>
-            
-            <div class="tabla-contenedor">
-                <table>
-                    <caption>Estado actual del inventario en sucursales y centro de distribución</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Código de Guía</th>
-                            <th scope="col">Sucursal Origen</th>
-                            <th scope="col">Sucursal Destino</th>
-                            <th scope="col">Peso Facturable (kg)</th>
-                            <th scope="col">Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Ejemplo de fila inyectada dinámicamente -->
-                        <tr>
-                            <td>ENV-2026-00001</td>
-                            <td>SJO-01</td>
-                            <td>LIM-01</td>
-                            <td>12.5</td>
-                            <td>En Bodega</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+    <article id="clientes" class="modulo-panel" data-rol="agente-servicio" aria-labelledby="titulo-clientes">
+      <h2 id="titulo-clientes" class="seccion-titulo">Gestión de Clientes (M2)</h2>
+      <p class="seccion-descripcion">
+        Búsqueda rápida, historial de envíos y total facturado por cliente.
+      </p>
 
-    </main>
+      <div class="grupo-campos">
+        <label for="buscar-cliente" class="campo-etiqueta">Filtrar cliente por cédula</label>
+        <input type="search" id="buscar-cliente" class="campo-entrada" placeholder="Ej. 1-1111-1111">
+      </div>
 
-    <!-- Pie de página institucional -->
-    <site-footer class="site-footer">
-        <footer>
-            <p>&copy; 2026 EcoEnvíos S.A. - Sistema de Gestión Logística de Bajo Impacto (Green-Logistics). Universidad Internacional de las Américas (UIA).</p>
-        </footer>
-    </site-footer>
+      <div class="tabla-contenedor">
+        <table class="tabla-inventario">
+          <caption class="tabla-caption">Clientes registrados y facturación acumulada</caption>
+          <thead>
+            <tr>
+              <th scope="col">Identificación</th>
+              <th scope="col">Teléfono</th>
+              <th scope="col">Envíos</th>
+              <th scope="col">Total facturado</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo-tabla-clientes"></tbody>
+        </table>
+      </div>
+    </article>
 
-    <!-- Script principal en módulos ES6 -->
-    <script type="module" src="js/main.js"></script>
+    <!-- ======================================================================
+         VISTAS EXCLUSIVAS DEL PERFIL: ENCARGADO DE BODEGA (M7, M6)
+         Solo visibles cuando html[data-perfil="encargado-bodega"]
+         ====================================================================== -->
+    <article id="inventario" class="modulo-panel" data-rol="encargado-bodega" aria-labelledby="titulo-inventario">
+      <h2 id="titulo-inventario" class="seccion-titulo">Inventario en Bodega (M7)</h2>
+      <p class="seccion-descripcion">
+        Control de paquetes almacenados, alertas de cadena de frío y ocupación de sucursal.
+      </p>
+
+      <div class="desglose-panel">
+        <p id="alerta-ocupacion" class="aviso-mensaje" aria-live="polite"></p>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table class="tabla-inventario">
+          <caption class="tabla-caption">Paquetes actualmente en bodega o tránsito</caption>
+          <thead>
+            <tr>
+              <th scope="col">Guía</th>
+              <th scope="col">Ruta</th>
+              <th scope="col">Contenido</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo-tabla-inventario"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <article id="seguimiento" class="modulo-panel" data-rol="encargado-bodega" aria-labelledby="titulo-seguimiento">
+      <h2 id="titulo-seguimiento" class="seccion-titulo">Seguimiento y Trazabilidad (M6)</h2>
+      <p class="seccion-descripcion">
+        Consulta por código de guía y bitácora cronológica de transiciones de estado.
+      </p>
+
+      <div class="grupo-campos">
+        <label for="consulta-guia" class="campo-etiqueta">Código de guía</label>
+        <input type="search" id="consulta-guia" class="campo-entrada" placeholder="ENV-2026-00001">
+      </div>
+
+      <div id="detalle-trazabilidad" class="desglose-panel" aria-live="polite">
+        <p class="aviso-mensaje">Ingrese o seleccione una guía para ver su historial de estados.</p>
+      </div>
+    </article>
+
+    <!-- ======================================================================
+         VISTAS EXCLUSIVAS DEL PERFIL: SUPERVISOR DE OPERACIONES (M4, M8, M9)
+         Solo visibles cuando html[data-perfil="supervisor-operaciones"]
+         ====================================================================== -->
+    <article id="despacho" class="modulo-panel" data-rol="supervisor-operaciones" aria-labelledby="titulo-despacho">
+      <h2 id="titulo-despacho" class="seccion-titulo">Despacho y Consolidación de Rutas (M4)</h2>
+      <p class="seccion-descripcion">
+        Consolidar envíos pendientes en rutas ecológicas y calcular el ahorro de emisiones CO₂e.
+      </p>
+
+      <div class="desglose-panel">
+        <p id="resumen-consolidacion" class="aviso-mensaje" aria-live="polite"></p>
+      </div>
+
+      <div class="barra-acciones">
+        <button type="button" id="btn-consolidar-ruta" class="btn-accion">Consolidar envíos en ruta</button>
+      </div>
+    </article>
+
+    <article id="metricas" class="modulo-panel" data-rol="supervisor-operaciones" aria-labelledby="titulo-metricas">
+      <h2 id="titulo-metricas" class="seccion-titulo">Métricas e Indicadores de Sostenibilidad (M8)</h2>
+      <p class="seccion-descripcion">
+        Indicadores calculados en tiempo real mediante HTML y CSS puros (sin librerías externas).
+      </p>
+
+      <div id="contenedor-metricas" class="grafico-barras"></div>
+    </article>
+
+    <article id="configuracion" class="modulo-panel modulo-panel--ancho" data-rol="supervisor-operaciones" aria-labelledby="titulo-configuracion">
+      <h2 id="titulo-configuracion" class="seccion-titulo">Configuración, Respaldo y Restauración (M9)</h2>
+      <p class="seccion-descripcion">
+        Exportación de datos operativos en JSON y reinicio controlado del almacenamiento local.
+      </p>
+
+      <div class="barra-acciones">
+        <button type="button" id="btn-exportar-json" class="btn-accion">Exportar respaldo JSON</button>
+        <button type="button" id="btn-reiniciar-demo" class="btn-secundario">Restablecer datos de demostración</button>
+      </div>
+    </article>
+
+    <!-- Región global de avisos del sistema (siempre visible) -->
+    <aside class="region-avisos modulo-panel" aria-live="polite" aria-atomic="true">
+      <h2 class="subseccion-titulo">Avisos del sistema</h2>
+      <p id="mensaje-sistema" class="aviso-mensaje">Sistema listo. Seleccione un perfil operativo para trabajar.</p>
+    </aside>
+  </main>
+
+  <!-- Pie de página anclado al fondo -->
+  <footer class="app-footer site-footer">
+    <small>&copy; EcoEnvíos S.A. — Logística sostenible.</small>
+  </footer>
+
+  <!-- Lógica modular en Vanilla JavaScript ES6+ -->
+  <script type="module" src="src/main.js"></script>
 </body>
 </html>

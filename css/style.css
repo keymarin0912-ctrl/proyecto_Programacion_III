@@ -1,0 +1,637 @@
+/* ==========================================================================
+   1. Sistema de Diseño: Propiedades Personalizadas CSS (:root)
+   ========================================================================== */
+:root {
+  --tam-xs: 0.78rem;
+  --tam-sm: 0.88rem;
+  --tam-base: 1rem;
+  --tam-md: 1.15rem;
+  --tam-lg: 1.45rem;
+  --tam-xl: 2.1rem;
+  --tam-xxl: 2.85rem;
+  --fuente-familia: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --interlineado-base: 1.5;
+
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.25rem;
+  --esp-6: 1.5rem;
+  --esp-8: 2rem;
+  --esp-10: 2.5rem;
+  --esp-12: 3rem;
+
+  --alto-barra: 3rem;
+  --ancho-contenedor: 72rem;
+  --radio-tarjeta: 0.75rem;
+  --radio-control: 0.5rem;
+  --radio-pildora: 61.25rem;
+  --borde-ancho: 0.0625rem;
+  --borde-foco: 0.125rem;
+  --duracion-transicion: 0.2s;
+
+  --color-acento: #15803d;
+  --color-acento-hover: #14532d;
+  --color-acento-suave: #dcfce7;
+  --color-texto-sobre-acento: #ffffff;
+  --color-fondo-app: #f5f5f7;
+  --color-fondo-barra: rgba(255, 255, 255, 0.85);
+  --color-fondo-superficie: #ffffff;
+  --color-fondo-elevado: #f0fdf4;
+  --color-texto-primario: #1d1d1f;
+  --color-texto-secundario: #475569;
+  --color-borde: #cbd5e1;
+  --color-error: #b91c1c;
+  --color-error-fondo: #fef2f2;
+  --color-foco: #0f766e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="light"]) {
+    --color-acento: #4ade80;
+    --color-acento-hover: #86efac;
+    --color-acento-suave: #14532d;
+    --color-texto-sobre-acento: #052e16;
+    --color-fondo-app: #090d0b;
+    --color-fondo-barra: rgba(15, 23, 19, 0.85);
+    --color-fondo-superficie: #111815;
+    --color-fondo-elevado: #16241d;
+    --color-texto-primario: #f1f5f9;
+    --color-texto-secundario: #cbd5e1;
+    --color-borde: #334155;
+    --color-error: #fca5a5;
+    --color-error-fondo: #450a0a;
+    --color-foco: #5eead4;
+  }
+}
+
+:root[data-tema="dark"] {
+  --color-acento: #4ade80;
+  --color-acento-hover: #86efac;
+  --color-acento-suave: #14532d;
+  --color-texto-sobre-acento: #052e16;
+  --color-fondo-app: #090d0b;
+  --color-fondo-barra: rgba(15, 23, 19, 0.85);
+  --color-fondo-superficie: #111815;
+  --color-fondo-elevado: #16241d;
+  --color-texto-primario: #f1f5f9;
+  --color-texto-secundario: #cbd5e1;
+  --color-borde: #334155;
+  --color-error: #fca5a5;
+  --color-error-fondo: #450a0a;
+  --color-foco: #5eead4;
+}
+
+:root[data-tema="light"] {
+  --color-acento: #15803d;
+  --color-acento-hover: #14532d;
+  --color-acento-suave: #dcfce7;
+  --color-texto-sobre-acento: #ffffff;
+  --color-fondo-app: #f5f5f7;
+  --color-fondo-barra: rgba(255, 255, 255, 0.85);
+  --color-fondo-superficie: #ffffff;
+  --color-fondo-elevado: #f0fdf4;
+  --color-texto-primario: #1d1d1f;
+  --color-texto-secundario: #475569;
+  --color-borde: #cbd5e1;
+  --color-error: #b91c1c;
+  --color-error-fondo: #fef2f2;
+  --color-foco: #0f766e;
+}
+
+/* ==========================================================================
+   2. Base Mobile-First y Accesibilidad de Foco
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--fuente-familia);
+  font-size: 18px;
+  line-height: var(--interlineado-base);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-fondo-app);
+  color: var(--color-texto-primario);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+:focus-visible {
+  outline: var(--borde-foco) solid var(--color-foco);
+  outline-offset: var(--esp-1);
+  border-radius: var(--esp-1);
+}
+
+.alerta-noscript {
+  background-color: var(--color-error-fondo);
+  color: var(--color-error);
+  padding: var(--esp-4);
+  border-bottom: var(--borde-foco) solid var(--color-error);
+}
+
+/* ==========================================================================
+   3. REGLA RBAC DE VISIBILIDAD ESTRICTA POR ROL
+   Oculta por completo (display: none) tanto los módulos como los enlaces de
+   navegación que NO pertenezcan al perfil seleccionado en html[data-perfil].
+   ========================================================================== */
+:root[data-perfil="agente-servicio"] [data-rol]:not([data-rol~="agente-servicio"]),
+:root[data-perfil="encargado-bodega"] [data-rol]:not([data-rol~="encargado-bodega"]),
+:root[data-perfil="supervisor-operaciones"] [data-rol]:not([data-rol~="supervisor-operaciones"]) {
+  display: none;
+}
+
+/* ==========================================================================
+   4. Encabezado Superior (Flexbox)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--color-fondo-barra);
+  backdrop-filter: blur(var(--esp-5));
+  border-bottom: var(--borde-ancho) solid var(--color-borde);
+  padding: var(--esp-2) var(--esp-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  color: var(--color-acento);
+  font-size: var(--tam-base);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-link:hover {
+  color: var(--color-acento-hover);
+}
+
+.logo {
+  height: var(--alto-barra);
+  width: auto;
+  object-fit: contain;
+}
+
+.site-nav {
+  flex: 1 1 100%;
+  order: 3;
+  overflow-x: visible;
+}
+
+.nav-list {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--esp-4);
+}
+
+.nav-link {
+  color: var(--color-texto-primario);
+  font-size: var(--tam-sm);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: var(--esp-1) var(--esp-2);
+  border-radius: var(--radio-control);
+  transition: color var(--duracion-transicion), background-color var(--duracion-transicion);
+}
+
+.nav-link:hover,
+.nav-link[aria-current="page"] {
+  color: var(--color-acento);
+  background-color: var(--color-acento-suave);
+}
+
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-fondo-superficie);
+  color: var(--color-texto-primario);
+  border: var(--borde-ancho) solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  padding: var(--esp-1) var(--esp-2);
+  cursor: pointer;
+  transition: background-color var(--duracion-transicion), border-color var(--duracion-transicion);
+}
+
+.btn-tema__icono {
+  width: var(--esp-6);
+  height: var(--esp-6);
+  max-width: none;
+  object-fit: contain;
+  display: block;
+}
+
+
+/* ==========================================================================
+   5. Layout Global con CSS Grid (Mobile-First)
+   ========================================================================== */
+.dashboard-grid {
+  width: 100%;
+  max-width: var(--ancho-contenedor);
+  margin: var(--esp-6) auto;
+  padding: 0 var(--esp-4);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--esp-6);
+  flex: 1 0 auto;
+}
+
+.modulo-panel {
+  background-color: var(--color-fondo-superficie);
+  border: var(--borde-ancho) solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  padding: var(--esp-6);
+}
+
+.hero-seccion {
+  background-color: var(--color-fondo-elevado);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--esp-10) var(--esp-6);
+  gap: var(--esp-4);
+}
+
+.hero-imagen {
+  max-width: 100%;
+  width: var(--esp-12);
+  height: auto;
+  object-fit: contain;
+}
+
+.hero-titulo {
+  font-size: var(--tam-xl);
+  line-height: 1.15;
+  color: var(--color-texto-primario);
+}
+
+.hero-subtitulo {
+  font-size: var(--tam-md);
+  font-weight: 600;
+  color: var(--color-acento);
+}
+
+.hero-descripcion,
+.seccion-descripcion {
+  color: var(--color-texto-secundario);
+  max-width: 44rem;
+}
+
+.seccion-titulo {
+  font-size: var(--tam-lg);
+  margin-bottom: var(--esp-2);
+}
+
+.subseccion-titulo {
+  font-size: var(--tam-md);
+  margin-bottom: var(--esp-2);
+}
+
+/* ==========================================================================
+   6. Selector de Perfil, Formularios y Componentes Internos
+   ========================================================================== */
+.barra-perfil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.barra-perfil__encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.selector-perfil__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.btn-perfil {
+  background-color: var(--color-fondo-app);
+  color: var(--color-texto-primario);
+  border: var(--borde-ancho) solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  padding: var(--esp-2) var(--esp-4);
+  font-size: var(--tam-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duracion-transicion), border-color var(--duracion-transicion);
+}
+
+.btn-perfil[aria-pressed="true"] {
+  background-color: var(--color-acento);
+  color: var(--color-texto-sobre-acento);
+  border-color: var(--color-acento);
+}
+
+.form-envio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+  margin-top: var(--esp-4);
+}
+
+.grupo-campos {
+  border: var(--borde-ancho) solid var(--color-borde);
+  border-radius: var(--radio-control);
+  padding: var(--esp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin-top: var(--esp-4);
+}
+
+.leyenda-grupo {
+  font-weight: 700;
+  color: var(--color-acento);
+  padding: 0 var(--esp-2);
+}
+
+.campo-etiqueta {
+  font-size: var(--tam-sm);
+  font-weight: 600;
+}
+
+.campo-entrada {
+  width: 100%;
+  padding: var(--esp-3);
+  font-size: var(--tam-base);
+  font-family: inherit;
+  color: var(--color-texto-primario);
+  background-color: var(--color-fondo-app);
+  border: var(--borde-ancho) solid var(--color-borde);
+  border-radius: var(--radio-control);
+  transition: border-color var(--duracion-transicion), background-color var(--duracion-transicion);
+}
+
+.campo-entrada:hover:not(:disabled) {
+  border-color: var(--color-acento);
+}
+
+.campo-entrada:invalid:not(:placeholder-shown) {
+  border-color: var(--color-error);
+  background-color: var(--color-error-fondo);
+}
+
+.desglose-panel {
+  background-color: var(--color-fondo-elevado);
+  border: var(--borde-ancho) solid var(--color-acento);
+  border-radius: var(--radio-control);
+  padding: var(--esp-4);
+  margin-top: var(--esp-4);
+}
+
+.barra-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  margin-top: var(--esp-4);
+}
+
+.btn-accion,
+.btn-secundario {
+  padding: var(--esp-3) var(--esp-6);
+  border-radius: var(--radio-pildora);
+  font-size: var(--tam-sm);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duracion-transicion), color var(--duracion-transicion);
+}
+
+.btn-accion {
+  background-color: var(--color-acento);
+  color: var(--color-texto-sobre-acento);
+  border: var(--borde-ancho) solid var(--color-acento);
+}
+
+.btn-accion:hover:not(:disabled) {
+  background-color: var(--color-acento-hover);
+  border-color: var(--color-acento-hover);
+}
+
+.btn-secundario {
+  background-color: transparent;
+  color: var(--color-acento);
+  border: var(--borde-ancho) solid var(--color-acento);
+}
+
+.btn-secundario:hover:not(:disabled) {
+  background-color: var(--color-acento-suave);
+}
+
+.region-avisos {
+  border-left: var(--esp-1) solid var(--color-acento);
+}
+
+.aviso-mensaje {
+  color: var(--color-texto-secundario);
+  font-size: var(--tam-sm);
+}
+
+/* ==========================================================================
+   7. Tablas Semánticas y Visualizaciones en HTML/CSS Puros
+   ========================================================================== */
+.tabla-contenedor {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tabla-inventario {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--esp-4);
+  font-size: var(--tam-sm);
+}
+
+.tabla-caption {
+  text-align: left;
+  color: var(--color-texto-secundario);
+  margin-bottom: var(--esp-3);
+}
+
+.tabla-inventario th,
+.tabla-inventario td {
+  padding: var(--esp-3);
+  border-bottom: var(--borde-ancho) solid var(--color-borde);
+  text-align: left;
+}
+
+.tabla-inventario thead th {
+  background-color: var(--color-fondo-elevado);
+  color: var(--color-texto-primario);
+  font-weight: 700;
+}
+
+.tabla-inventario tbody tr:hover {
+  background-color: var(--color-fondo-app);
+}
+
+.grafico-barras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  margin-top: var(--esp-4);
+}
+
+.grafico-barras__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.grafico-barras__pista {
+  width: 100%;
+  height: var(--esp-4);
+  background-color: var(--color-fondo-app);
+  border: var(--borde-ancho) solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  overflow: hidden;
+}
+
+.grafico-barras__relleno {
+  width: var(--porcentaje, 0%);
+  height: 100%;
+  background-color: var(--color-acento);
+}
+
+/* ==========================================================================
+   8. Pie de Página
+   ========================================================================== */
+.site-footer {
+  width: 100%;
+  max-width: var(--ancho-contenedor);
+  margin: auto auto var(--esp-6);
+  padding: var(--esp-6) var(--esp-4);
+  border-top: var(--borde-ancho) solid var(--color-borde);
+  text-align: center;
+  color: var(--color-texto-secundario);
+  font-size: var(--tam-xs);
+}
+
+/* ==========================================================================
+   9. Media Queries Mobile-First
+   ========================================================================== */
+@media (min-width: 36rem) {
+  .grupo-campos {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .campo-etiqueta {
+    flex: 1 1 12rem;
+  }
+
+  .campo-entrada {
+    flex: 2 1 16rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .site-header {
+    min-height: var(--alto-barra);
+    padding: var(--esp-2) var(--esp-6);
+  }
+
+  .site-nav {
+    flex: 1 1 auto;
+    order: 0;
+    max-width: 46rem;
+  }
+
+  .nav-list {
+    justify-content: center;
+    gap: var(--esp-4);
+  }
+
+  .hero-titulo {
+    font-size: var(--tam-xxl);
+  }
+}
+
+@media (min-width: 64rem) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 0 var(--esp-6);
+  }
+
+  .barra-perfil,
+  .hero-seccion,
+  .modulo-panel--ancho,
+  .region-avisos {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   10. Preferencia de Movimiento Reducido e Impresión
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.001ms;
+  }
+}
+
+@media print {
+  .site-header,
+  .barra-perfil,
+  .hero-seccion,
+  .barra-acciones,
+  .region-avisos,
+  .site-footer {
+    display: none;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #000000;
+    font-size: var(--tam-base);
+    display: block;
+  }
+
+  .dashboard-grid {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+
+  .modulo-panel {
+    border: var(--borde-ancho) solid #000000;
+    border-radius: 0;
+    margin-bottom: var(--esp-6);
+    padding: var(--esp-4);
+  }
+}
