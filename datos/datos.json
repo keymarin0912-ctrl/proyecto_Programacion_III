@@ -1,0 +1,89 @@
+{
+  "version": "1.0.0",
+  "factorVolumetrico": 5000,
+  "sucursales": [
+    {
+      "codigo": "SJO",
+      "nombre": "San José Central",
+      "provincia": "San José",
+      "capacidadBodegaKg": 1200,
+      "tarifaBase": 1800,
+      "modalidadesDisponibles": ["bicicleta-carga", "furgoneta-electrica", "camion-hibrido"]
+    },
+    {
+      "codigo": "ALA",
+      "nombre": "Alajuela",
+      "provincia": "Alajuela",
+      "capacidadBodegaKg": 850,
+      "tarifaBase": 1650,
+      "modalidadesDisponibles": ["bicicleta-carga", "furgoneta-electrica", "camion-hibrido"]
+    },
+    {
+      "codigo": "CAR",
+      "nombre": "Cartago",
+      "provincia": "Cartago",
+      "capacidadBodegaKg": 750,
+      "tarifaBase": 1700,
+      "modalidadesDisponibles": ["bicicleta-carga", "furgoneta-electrica", "camion-hibrido"]
+    },
+    {
+      "codigo": "HER",
+      "nombre": "Heredia",
+      "provincia": "Heredia",
+      "capacidadBodegaKg": 800,
+      "tarifaBase": 1600,
+      "modalidadesDisponibles": ["bicicleta-carga", "furgoneta-electrica"]
+    }
+  ],
+  "distanciasKm": {
+    "SJO": { "SJO": 0, "ALA": 20, "CAR": 23, "HER": 11 },
+    "ALA": { "SJO": 20, "ALA": 0, "CAR": 41, "HER": 13 },
+    "CAR": { "SJO": 23, "ALA": 41, "CAR": 0, "HER": 31 },
+    "HER": { "SJO": 11, "ALA": 13, "CAR": 31, "HER": 0 }
+  },
+  "modalidades": [
+    {
+      "id": "bicicleta-carga",
+      "nombre": "Bicicleta de carga eléctrica",
+      "costoPorKg": 320,
+      "costoPorKm": 45,
+      "factorEmisionKgPorKm": 0.015,
+      "capacidadMaxKg": 25,
+      "dimensionMaxCm": 80,
+      "tiempoEstimadoHoras": 2,
+      "eco": true,
+      "refrigerado": false
+    },
+    {
+      "id": "furgoneta-electrica",
+      "nombre": "Furgoneta eléctrica refrigerada",
+      "costoPorKg": 450,
+      "costoPorKm": 75,
+      "factorEmisionKgPorKm": 0.055,
+      "capacidadMaxKg": 180,
+      "dimensionMaxCm": 160,
+      "tiempoEstimadoHoras": 3,
+      "eco": true,
+      "refrigerado": true
+    },
+    {
+      "id": "camion-hibrido",
+      "nombre": "Camión híbrido",
+      "costoPorKg": 550,
+      "costoPorKm": 110,
+      "factorEmisionKgPorKm": 0.135,
+      "capacidadMaxKg": 600,
+      "dimensionMaxCm": 240,
+      "tiempoEstimadoHoras": 4,
+      "eco": false,
+      "refrigerado": true
+    }
+  ],
+  "recargos": {
+    "fragil": 600,
+    "cadena-frio": 950,
+    "urgente": 850,
+    "sobredimension": 700
+  },
+  "descuentoEcologicoPct": 10
+}
