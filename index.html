@@ -29,6 +29,8 @@
       <ul class="nav-list">
         <li class="nav-item" data-rol="agente-servicio"><a href="#registro" class="nav-link">Registro y Cotización</a></li>
         <li class="nav-item" data-rol="agente-servicio"><a href="#clientes" class="nav-link">Clientes</a></li>
+        <!-- [CAMBIO M3]: Enlace de navegación hacia la vista consultable del catálogo institucional, visible para todos los perfiles -->
+        <li class="nav-item" data-rol="agente-servicio encargado-bodega supervisor-operaciones"><a href="#catalogo-sucursales" class="nav-link">Catálogo</a></li>
         <li class="nav-item" data-rol="encargado-bodega"><a href="#inventario" class="nav-link">Inventario</a></li>
         <li class="nav-item" data-rol="encargado-bodega"><a href="#seguimiento" class="nav-link">Seguimiento</a></li>
         <li class="nav-item" data-rol="supervisor-operaciones"><a href="#despacho" class="nav-link">Despacho</a></li>
@@ -38,11 +40,19 @@
     </nav>
 
     <button type="button" id="btn-tema" class="btn-tema" aria-pressed="false" aria-label="Cambiar entre modo claro y modo oscuro">
-     <img src="assets/Sol_Negro_Redondo.png" alt="" class="btn-tema__icono">
+      <img src="assets/Sol_Negro_Redondo.png" alt="" class="btn-tema__icono">
     </button>
   </header>
 
   <main id="panel" class="dashboard-grid">
+    <!-- [CAMBIO M3]: Bloque visible para mostrar estado de carga o error al consumir datos/datos.json y permitir reintentar -->
+    <section id="estado-catalogo" class="modulo-panel estado-catalogo" aria-live="polite">
+      <!-- Muestra el mensaje actual (cargando, listo o detalle de error/validación) -->
+      <p id="texto-estado-catalogo" class="aviso-mensaje">Cargando catálogo institucional...</p>
+      <!-- Botón oculto por defecto (hidden) que se muestra solo cuando ocurre un error de carga/validación -->
+      <button type="button" id="btn-reintentar-catalogo" class="btn-secundario" hidden>Reintentar carga</button>
+    </section>
+
     <!-- Selector único de perfil operativo (Sección 1.3 del enunciado - Sin autenticación) -->
     <section class="barra-perfil modulo-panel" aria-labelledby="titulo-perfil">
       <div class="barra-perfil__encabezado">
@@ -75,7 +85,7 @@
     </section>
 
     <!-- ======================================================================
-         VISTAS EXCLUSIVAS DEL PERFIL: AGENTE DE SERVICIO (M1, M2, M5)
+         VISTAS EXCLUSIVAS DEL PERFIL: AGENTE DE SERVICIO (M1, M2, M4, M5)
          Solo visibles cuando html[data-perfil="agente-servicio"]
          ====================================================================== -->
     <article id="registro" class="modulo-panel" data-rol="agente-servicio" aria-labelledby="titulo-registro">
@@ -84,37 +94,75 @@
         Registrar solicitudes rápido y sin errores, generar guía ENV-AAAA-NNNNN y cotizar frente al cliente.
       </p>
 
-      <form id="form-envio" class="form-envio" novalidate>
+      <!-- [CAMBIO M1/M3]: data-requiere-catalogo="true" indica a JS que este formulario depende del catálogo antes de habilitarse -->
+      <form id="form-envio" class="form-envio" data-requiere-catalogo="true" novalidate>
+        <!-- [CAMBIO M1]: Campo oculto para almacenar la guía cuando se edita una solicitud en estado "Registrado" -->
+        <input type="hidden" id="guia-edicion" value="">
+
+        <!-- [CAMBIO M1]: Campos completos de remitente y destinatario + sugerencias de clientes -->
         <fieldset class="grupo-campos">
-          <legend class="leyenda-grupo">Datos del cliente y paquete</legend>
+          <legend class="leyenda-grupo">Datos del remitente y destinatario</legend>
 
-          <label for="identificacion-cliente" class="campo-etiqueta">Identificación del cliente</label>
-          <input type="text" id="identificacion-cliente" name="identificacionCliente" class="campo-entrada" required maxlength="11" pattern="^\d-\d{4}-\d{4}$" placeholder="1-1111-1111" autocomplete="off">
+          <!-- list="lista-clientes-sugeridos" enlaza con el <datalist> para autocompletar clientes registrados -->
+          <label for="identificacion-cliente" class="campo-etiqueta">Identificación remitente</label>
+          <input type="text" id="identificacion-cliente" name="identificacionCliente" class="campo-entrada" required maxlength="11" pattern="^\d-\d{4}-\d{4}$" placeholder="1-1111-1111" list="lista-clientes-sugeridos" autocomplete="off">
+          <datalist id="lista-clientes-sugeridos"></datalist>
 
-          <label for="telefono-cliente" class="campo-etiqueta">Teléfono</label>
+          <label for="nombre-remitente" class="campo-etiqueta">Nombre remitente</label>
+          <input type="text" id="nombre-remitente" name="nombreRemitente" class="campo-entrada" required maxlength="80" placeholder="Nombre completo">
+
+          <label for="telefono-cliente" class="campo-etiqueta">Teléfono remitente</label>
           <input type="tel" id="telefono-cliente" name="telefonoCliente" class="campo-entrada" required maxlength="9" pattern="^\d{4}-\d{4}$" placeholder="8888-8888" autocomplete="tel">
+
+          <label for="correo-remitente" class="campo-etiqueta">Correo remitente</label>
+          <input type="email" id="correo-remitente" name="correoRemitente" class="campo-entrada" required maxlength="100" placeholder="cliente@correo.cr">
+
+          <label for="direccion-remitente" class="campo-etiqueta">Dirección remitente</label>
+          <input type="text" id="direccion-remitente" name="direccionRemitente" class="campo-entrada" required maxlength="140" placeholder="Barrio, señas exactas">
+
+          <label for="provincia-remitente" class="campo-etiqueta">Provincia remitente</label>
+          <select id="provincia-remitente" name="provinciaRemitente" class="campo-entrada" required>
+            <option value="San José">San José</option>
+            <option value="Alajuela">Alajuela</option>
+            <option value="Cartago">Cartago</option>
+            <option value="Heredia">Heredia</option>
+            <option value="Guanacaste">Guanacaste</option>
+            <option value="Puntarenas">Puntarenas</option>
+            <option value="Limón">Limón</option>
+          </select>
+
+          <label for="destinatario-nombre" class="campo-etiqueta">Nombre destinatario</label>
+          <input type="text" id="destinatario-nombre" name="destinatarioNombre" class="campo-entrada" required maxlength="80" placeholder="Persona o empresa que recibe">
+
+          <label for="destinatario-telefono" class="campo-etiqueta">Teléfono destinatario</label>
+          <input type="tel" id="destinatario-telefono" name="destinatarioTelefono" class="campo-entrada" required maxlength="9" pattern="^\d{4}-\d{4}$" placeholder="8777-6655">
 
           <label for="codigo-postal" class="campo-etiqueta">Código postal destino</label>
           <input type="text" id="codigo-postal" name="codigoPostal" class="campo-entrada" required maxlength="10" pattern="^\d{5}(-\d{4})?$" placeholder="10101" autocomplete="postal-code">
+        </fieldset>
+
+        <!-- [CAMBIO M1]: Se agregan dimensiones (largo, ancho, alto) y envío urgente; los selects se llenan desde datos.json -->
+        <fieldset class="grupo-campos">
+          <legend class="leyenda-grupo">Ruta, dimensiones y paquete</legend>
 
           <label for="sucursal-origen" class="campo-etiqueta">Sucursal de origen</label>
-          <select id="sucursal-origen" name="sucursalOrigen" class="campo-entrada" required>
-            <option value="SJO">San José Central (SJO)</option>
-            <option value="ALA">Alajuela (ALA)</option>
-            <option value="CAR">Cartago (CAR)</option>
-            <option value="HER">Heredia (HER)</option>
-          </select>
+          <select id="sucursal-origen" name="sucursalOrigen" class="campo-entrada" required></select>
 
           <label for="sucursal-destino" class="campo-etiqueta">Sucursal de destino</label>
-          <select id="sucursal-destino" name="sucursalDestino" class="campo-entrada" required>
-            <option value="ALA">Alajuela (ALA)</option>
-            <option value="SJO">San José Central (SJO)</option>
-            <option value="CAR">Cartago (CAR)</option>
-            <option value="HER">Heredia (HER)</option>
-          </select>
+          <select id="sucursal-destino" name="sucursalDestino" class="campo-entrada" required></select>
 
           <label for="peso-real" class="campo-etiqueta">Peso real (kg)</label>
-          <input type="number" id="peso-real" name="pesoRealKg" class="campo-entrada" required min="0.1" max="50" step="0.1" value="2.5">
+          <input type="number" id="peso-real" name="pesoRealKg" class="campo-entrada" required min="0.1" max="500" step="0.1" value="2.5">
+
+          <!-- Dimensiones en centímetros para calcular peso volumétrico -->
+          <label for="largo-cm" class="campo-etiqueta">Largo (cm)</label>
+          <input type="number" id="largo-cm" name="largoCm" class="campo-entrada" required min="1" max="300" step="1" value="30">
+
+          <label for="ancho-cm" class="campo-etiqueta">Ancho (cm)</label>
+          <input type="number" id="ancho-cm" name="anchoCm" class="campo-entrada" required min="1" max="300" step="1" value="20">
+
+          <label for="alto-cm" class="campo-etiqueta">Alto (cm)</label>
+          <input type="number" id="alto-cm" name="altoCm" class="campo-entrada" required min="1" max="300" step="1" value="15">
 
           <label for="tipo-contenido" class="campo-etiqueta">Tipo de contenido (RF-05)</label>
           <select id="tipo-contenido" name="tipoContenido" class="campo-entrada" required>
@@ -123,36 +171,113 @@
             <option value="cadena-frio">Cadena de frío (solo refrigerado)</option>
           </select>
 
+          <!-- Casilla para aplicar recargo de envío urgente -->
+          <label for="envio-urgente" class="campo-etiqueta">Servicio urgente</label>
+          <input type="checkbox" id="envio-urgente" name="envioUrgente" class="campo-check">
+
           <label for="modalidad-envio" class="campo-etiqueta">Modalidad de transporte</label>
-          <select id="modalidad-envio" name="modalidad" class="campo-entrada" required>
-            <option value="bicicleta-carga">Bicicleta de carga eléctrica (Eco)</option>
-            <option value="furgoneta-electrica">Furgoneta eléctrica refrigerada (Eco)</option>
-            <option value="camion-hibrido">Camión híbrido</option>
-          </select>
+          <select id="modalidad-envio" name="modalidad" class="campo-entrada" required></select>
         </fieldset>
 
-        <!-- Resumen previo y cotización en vivo (RF-06 / M5) -->
+        <!-- Resumen previo y cotización en vivo (RF-06 / M5: RF-29 a RF-33) -->
         <section class="desglose-panel" aria-labelledby="titulo-resumen-previo">
           <h3 id="titulo-resumen-previo" class="subseccion-titulo">Cotización y desglose previo</h3>
-          <p id="resumen-tarifa" class="aviso-mensaje" aria-live="polite"></p>
+          <!-- [CAMBIO M1]: Se usa <div> en lugar de <p> porque JS inyecta varios párrafos de desglose -->
+          <div id="resumen-tarifa" class="aviso-mensaje" aria-live="polite"></div>
         </section>
+
+        <!-- [CAMBIO M4]: Comparación de modalidades viables, opción de menor emisión y registro de elección (RF-21 a RF-23) -->
+        <section class="desglose-panel" aria-labelledby="titulo-comparativa-modalidades">
+          <h3 id="titulo-comparativa-modalidades" class="subseccion-titulo">Comparación de modalidades viables</h3>
+          <!-- Contenedor donde JS renderiza la tabla comparativa y destaca la opción con menor emisión de CO2e -->
+          <div id="comparativa-modalidades" class="aviso-mensaje" aria-live="polite"></div>
+        </section>
+
+        <!-- [CAMBIO M1]: Contenedor de alerta para mostrar reglas de negocio incumplidas y el campo afectado -->
+        <p id="error-formulario-envio" class="mensaje-error" role="alert" aria-live="assertive"></p>
 
         <div class="barra-acciones">
           <button type="submit" id="btn-registrar-envio" class="btn-accion">Registrar envío</button>
+          <!-- [CAMBIO M1]: Botón para salir del modo edición sin guardar cambios -->
+          <button type="button" id="btn-cancelar-edicion" class="btn-secundario" hidden>Cancelar edición</button>
           <button type="button" id="btn-imprimir-guia" class="btn-secundario">Imprimir guía</button>
         </div>
       </form>
+
+      <!-- [CAMBIO M1]: Tabla de solicitudes registradas para permitir editar mientras el estado sea "Registrado" -->
+      <section class="desglose-panel" aria-labelledby="titulo-solicitudes-m1">
+        <h3 id="titulo-solicitudes-m1" class="subseccion-titulo">Solicitudes registradas</h3>
+        <div class="tabla-contenedor">
+          <table class="tabla-inventario">
+            <thead>
+              <tr>
+                <th scope="col">Guía</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Ruta</th>
+                <th scope="col">Peso fact.</th>
+                <th scope="col">Total</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-tabla-envios-m1"></tbody>
+          </table>
+        </div>
+      </section>
     </article>
 
     <article id="clientes" class="modulo-panel" data-rol="agente-servicio" aria-labelledby="titulo-clientes">
       <h2 id="titulo-clientes" class="seccion-titulo">Gestión de Clientes (M2)</h2>
       <p class="seccion-descripcion">
-        Búsqueda rápida, historial de envíos y total facturado por cliente.
+        Registro, búsqueda incremental, edición propagada, estado activo/inactivo, historial de envíos y total facturado por cliente.
       </p>
 
+      <!-- [CAMBIO M2]: Formulario completo para registrar o editar clientes -->
+      <form id="form-cliente" class="form-envio" data-requiere-catalogo="true" novalidate>
+        <fieldset class="grupo-campos">
+          <legend id="leyenda-form-cliente" class="leyenda-grupo">Registrar cliente</legend>
+          <!-- Guarda la cédula original cuando se está editando un cliente existente -->
+          <input type="hidden" id="cliente-modo-edicion" value="">
+
+          <label for="cli-identificacion" class="campo-etiqueta">Identificación</label>
+          <input type="text" id="cli-identificacion" class="campo-entrada" required maxlength="11" pattern="^\d-\d{4}-\d{4}$" placeholder="1-1111-1111">
+
+          <label for="cli-nombre" class="campo-etiqueta">Nombre completo</label>
+          <input type="text" id="cli-nombre" class="campo-entrada" required maxlength="80" placeholder="Ej. Ana María Rojas">
+
+          <label for="cli-telefono" class="campo-etiqueta">Teléfono</label>
+          <input type="tel" id="cli-telefono" class="campo-entrada" required maxlength="9" pattern="^\d{4}-\d{4}$" placeholder="8888-8888">
+
+          <label for="cli-correo" class="campo-etiqueta">Correo electrónico</label>
+          <input type="email" id="cli-correo" class="campo-entrada" required maxlength="100" placeholder="ana@ejemplo.cr">
+
+          <label for="cli-direccion" class="campo-etiqueta">Dirección</label>
+          <input type="text" id="cli-direccion" class="campo-entrada" required maxlength="140" placeholder="Cantón, distrito, señas">
+
+          <label for="cli-provincia" class="campo-etiqueta">Provincia</label>
+          <select id="cli-provincia" class="campo-entrada" required>
+            <option value="San José">San José</option>
+            <option value="Alajuela">Alajuela</option>
+            <option value="Cartago">Cartago</option>
+            <option value="Heredia">Heredia</option>
+            <option value="Guanacaste">Guanacaste</option>
+            <option value="Puntarenas">Puntarenas</option>
+            <option value="Limón">Limón</option>
+          </select>
+        </fieldset>
+
+        <!-- Muestra errores de validación del formulario de clientes -->
+        <p id="error-formulario-cliente" class="mensaje-error" role="alert" aria-live="assertive"></p>
+
+        <div class="barra-acciones">
+          <button type="submit" id="btn-guardar-cliente" class="btn-accion">Guardar cliente</button>
+          <button type="button" id="btn-cancelar-cliente" class="btn-secundario" hidden>Cancelar edición</button>
+        </div>
+      </form>
+
       <div class="grupo-campos">
-        <label for="buscar-cliente" class="campo-etiqueta">Filtrar cliente por cédula</label>
-        <input type="search" id="buscar-cliente" class="campo-entrada" placeholder="Ej. 1-1111-1111">
+        <label for="buscar-cliente" class="campo-etiqueta">Filtrar cliente</label>
+        <input type="search" id="buscar-cliente" class="campo-entrada" placeholder="Ej. 1-1111-1111 o nombre">
       </div>
 
       <div class="tabla-contenedor">
@@ -161,13 +286,63 @@
           <thead>
             <tr>
               <th scope="col">Identificación</th>
-              <th scope="col">Teléfono</th>
+              <!-- [CAMBIO M2]: Columnas adicionales para nombre, contacto, estado y botones de acción -->
+              <th scope="col">Nombre</th>
+              <th scope="col">Contacto</th>
+              <th scope="col">Estado</th>
               <th scope="col">Envíos</th>
               <th scope="col">Total facturado</th>
+              <th scope="col">Acciones</th>
             </tr>
           </thead>
           <tbody id="cuerpo-tabla-clientes"></tbody>
         </table>
+      </div>
+
+      <!-- [CAMBIO M2]: Panel donde se despliega el historial de envíos y facturación del cliente seleccionado -->
+      <section id="historial-cliente-panel" class="desglose-panel" aria-live="polite">
+        <h3 class="subseccion-titulo">Historial de envíos del cliente</h3>
+        <p class="aviso-mensaje">Seleccione «Historial» en un cliente para consultar sus guías y total facturado.</p>
+      </section>
+    </article>
+
+    <!-- ======================================================================
+         [CAMBIO M3]: CATÁLOGO INSTITUCIONAL CONSULTABLE (SUCURSALES Y DISTANCIAS)
+         ====================================================================== -->
+    <article id="catalogo-sucursales" class="modulo-panel modulo-panel--ancho" data-rol="agente-servicio encargado-bodega supervisor-operaciones" aria-labelledby="titulo-catalogo">
+      <h2 id="titulo-catalogo" class="seccion-titulo">Catálogo Institucional (M3)</h2>
+      <p class="seccion-descripcion">
+        Sucursales con capacidad de bodega, modalidades disponibles y consulta de distancias desde la matriz.
+      </p>
+
+      <!-- Tabla poblada dinámicamente desde datos/datos.json -->
+      <div class="tabla-contenedor">
+        <table class="tabla-inventario">
+          <caption class="tabla-caption">Sucursales, capacidades y modalidades disponibles</caption>
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Sucursal</th>
+              <th scope="col">Provincia</th>
+              <th scope="col">Capacidad bodega</th>
+              <th scope="col">Tarifa base</th>
+              <th scope="col">Modalidades disponibles</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo-tabla-sucursales"></tbody>
+        </table>
+      </div>
+
+      <!-- Selector interactivo para consultar distancias en la matriz de datos/datos.json -->
+      <div class="desglose-panel">
+        <h3 class="subseccion-titulo">Distancia entre sucursales</h3>
+        <div class="grupo-campos">
+          <label for="dist-origen" class="campo-etiqueta">Origen</label>
+          <select id="dist-origen" class="campo-entrada"></select>
+          <label for="dist-destino" class="campo-etiqueta">Destino</label>
+          <select id="dist-destino" class="campo-entrada"></select>
+        </div>
+        <p id="resultado-distancia" class="aviso-mensaje" aria-live="polite"></p>
       </div>
     </article>
 
@@ -178,44 +353,140 @@
     <article id="inventario" class="modulo-panel" data-rol="encargado-bodega" aria-labelledby="titulo-inventario">
       <h2 id="titulo-inventario" class="seccion-titulo">Inventario en Bodega (M7)</h2>
       <p class="seccion-descripcion">
-        Control de paquetes almacenados, alertas de cadena de frío y ocupación de sucursal.
+        Control de paquetes almacenados, alertas de ocupación por sucursal, antigüedad/retenciones y distribución.
       </p>
 
-      <div class="desglose-panel">
-        <p id="alerta-ocupacion" class="aviso-mensaje" aria-live="polite"></p>
-      </div>
+      <!-- [INSERCIÓN M6-M7]: Resumen ejecutivo de indicadores de operación y bodega (RF-42) -->
+      <div class="m7-detalle-grid">
+        <section class="desglose-panel" aria-labelledby="titulo-bodega-antiguedad">
+          <h3 id="titulo-bodega-antiguedad" class="subseccion-titulo">Antigüedad y retenciones en bodega</h3>
+          <div class="tabla-contenedor">
+            <table class="tabla-inventario">
+              <thead>
+                <tr>
+                  <th scope="col">Guía</th>
+                  <th scope="col">Sucursal</th>
+                  <th scope="col">Contenido</th>
+                  <th scope="col">Ingreso</th>
+                  <th scope="col">Días</th>
+                  <th scope="col">Condición</th>
+                </tr>
+              </thead>
+              <tbody id="cuerpo-tabla-bodega-antiguedad"></tbody>
+            </table>
+          </div>
+        </section>
 
-      <div class="tabla-contenedor">
-        <table class="tabla-inventario">
-          <caption class="tabla-caption">Paquetes actualmente en bodega o tránsito</caption>
-          <thead>
-            <tr>
-              <th scope="col">Guía</th>
-              <th scope="col">Ruta</th>
-              <th scope="col">Contenido</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Acción</th>
-            </tr>
-          </thead>
-          <tbody id="cuerpo-tabla-inventario"></tbody>
-        </table>
+        <section class="desglose-panel" aria-labelledby="titulo-distribucion-bodega">
+          <h3 id="titulo-distribucion-bodega" class="subseccion-titulo">Distribución por contenido</h3>
+          <div id="m7-grafico-contenido" class="grafico-barras"></div>
+          <h3 class="subseccion-titulo">Distribución por sucursal de destino</h3>
+          <div id="m7-grafico-destino" class="grafico-barras"></div>
+        </section>
       </div>
     </article>
 
     <article id="seguimiento" class="modulo-panel" data-rol="encargado-bodega" aria-labelledby="titulo-seguimiento">
       <h2 id="titulo-seguimiento" class="seccion-titulo">Seguimiento y Trazabilidad (M6)</h2>
       <p class="seccion-descripcion">
-        Consulta por código de guía y bitácora cronológica de transiciones de estado.
+        Consulta por código de guía, ficha completa con línea de tiempo y listado filtrable, ordenable y paginado.
       </p>
 
+      <!-- Consulta puntual por código de guía (conserva #consulta-guia y #detalle-trazabilidad originales) -->
       <div class="grupo-campos">
         <label for="consulta-guia" class="campo-etiqueta">Código de guía</label>
         <input type="search" id="consulta-guia" class="campo-entrada" placeholder="ENV-2026-00001">
+        <button type="button" id="btn-consultar-guia-m6" class="btn-accion">Consultar guía</button>
       </div>
 
       <div id="detalle-trazabilidad" class="desglose-panel" aria-live="polite">
         <p class="aviso-mensaje">Ingrese o seleccione una guía para ver su historial de estados.</p>
       </div>
+      <!-- [INSERCIÓN M6-M7]: Ficha detallada con cuadrícula de datos y línea de tiempo visual (RF-34 / RF-35) -->
+      <div id="ficha-trazabilidad" class="desglose-panel" aria-live="polite"></div>
+
+      <!-- [INSERCIÓN M6-M7]: Listado general con filtros combinables, ordenamiento y paginación (RF-38 a RF-40) -->
+      <section class="desglose-panel" aria-labelledby="titulo-listado-m6">
+        <div class="barra-perfil__encabezado">
+          <h3 id="titulo-listado-m6" class="subseccion-titulo">Todos los envíos registrados</h3>
+          <span id="m6-conteo-resultados" class="aviso-mensaje"></span>
+        </div>
+      
+      <div class="m6-filtros-grid">
+          <div>
+            <label for="m6-filtro-texto" class="campo-etiqueta">Guía o destinatario</label>
+            <input type="search" id="m6-filtro-texto" class="campo-entrada" placeholder="ENV-2026 o nombre">
+          </div>
+          <div>
+            <label for="m6-filtro-estado" class="campo-etiqueta">Estado</label>
+            <select id="m6-filtro-estado" class="campo-entrada">
+              <option value="">Todos</option>
+              <option value="Registrado">Registrado</option>
+              <option value="En bodega">En bodega</option>
+              <option value="Asignado a ruta">Asignado a ruta</option>
+              <option value="En ruta">En ruta</option>
+              <option value="Entregado">Entregado</option>
+              <option value="Devuelto">Devuelto</option>
+            </select>
+          </div>
+          <div>
+            <label for="m6-filtro-sucursal" class="campo-etiqueta">Sucursal</label>
+            <select id="m6-filtro-sucursal" class="campo-entrada">
+              <option value="">Todas</option>
+            </select>
+          </div>
+          <div>
+            <label for="m6-filtro-modalidad" class="campo-etiqueta">Modalidad</label>
+            <select id="m6-filtro-modalidad" class="campo-entrada">
+              <option value="">Todas</option>
+            </select>
+          </div>
+          <div>
+            <label for="m6-filtro-desde" class="campo-etiqueta">Desde</label>
+            <input type="date" id="m6-filtro-desde" class="campo-entrada">
+          </div>
+          <div>
+            <label for="m6-filtro-hasta" class="campo-etiqueta">Hasta</label>
+            <input type="date" id="m6-filtro-hasta" class="campo-entrada">
+          </div>
+          <div class="barra-acciones">
+            <button type="button" id="m6-btn-limpiar-filtros" class="btn-secundario">Limpiar</button>
+          </div>
+        </div>
+
+        <div class="tabla-contenedor">
+          <table class="tabla-inventario">
+            <thead>
+              <tr>
+                <th scope="col"><button type="button" class="btn-secundario btn-compacto m6-sort" data-sort="guia">Guía ↕</button></th>
+                <th scope="col"><button type="button" class="btn-secundario btn-compacto m6-sort" data-sort="destinatarioNombre">Destinatario ↕</button></th>
+                <th scope="col"><button type="button" class="btn-secundario btn-compacto m6-sort" data-sort="origen">Ruta ↕</button></th>
+                <th scope="col"><button type="button" class="btn-secundario btn-compacto m6-sort" data-sort="modalidad">Modalidad ↕</button></th>
+                <th scope="col"><button type="button" class="btn-secundario btn-compacto m6-sort" data-sort="estado">Estado ↕</button></th>
+                <th scope="col"><button type="button" class="btn-secundario btn-compacto m6-sort" data-sort="fechaRegistro">Fecha ↕</button></th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-tabla-seguimiento-m6"></tbody>
+          </table>
+        </div>
+
+        <div class="barra-perfil__encabezado">
+          <div>
+            <label for="m6-tamano-pagina" class="campo-etiqueta">Filas por página</label>
+            <select id="m6-tamano-pagina" class="campo-entrada">
+              <option value="5" selected>5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+            </select>
+          </div>
+          <div class="barra-acciones">
+            <button type="button" id="m6-btn-prev" class="btn-secundario">← Anterior</button>
+            <span id="m6-info-pagina" class="aviso-mensaje"></span>
+            <button type="button" id="m6-btn-next" class="btn-secundario">Siguiente →</button>
+          </div>
+        </div>
+      </section>
     </article>
 
     <!-- ======================================================================
@@ -225,16 +496,65 @@
     <article id="despacho" class="modulo-panel" data-rol="supervisor-operaciones" aria-labelledby="titulo-despacho">
       <h2 id="titulo-despacho" class="seccion-titulo">Despacho y Consolidación de Rutas (M4)</h2>
       <p class="seccion-descripcion">
-        Consolidar envíos pendientes en rutas ecológicas y calcular el ahorro de emisiones CO₂e.
+        Crear rutas de despacho, asignar envíos compatibles con control de capacidad, calcular ahorro por consolidación, retirar envíos o cerrar rutas.
       </p>
 
+      <!-- [CAMBIO M4]: Formulario para crear una nueva ruta de despacho con fecha, destino, modalidad y capacidades (RF-24 / RF-25) -->
       <div class="desglose-panel">
+        <h3 class="subseccion-titulo">Crear nueva ruta de despacho</h3>
+        <form id="form-crear-ruta" class="form-envio" data-requiere-catalogo="true" novalidate>
+          <div class="grupo-campos">
+            <!-- Fecha programada de salida de la ruta -->
+            <label for="ruta-fecha-salida" class="campo-etiqueta">Fecha de salida</label>
+            <input type="date" id="ruta-fecha-salida" class="campo-entrada" required value="2026-11-29">
+
+            <!-- Sucursal destino que se poblará desde el catálogo -->
+            <label for="ruta-destino" class="campo-etiqueta">Sucursal de destino</label>
+            <select id="ruta-destino" class="campo-entrada" required></select>
+
+            <!-- Modalidad de transporte de la ruta poblada desde el catálogo -->
+            <label for="ruta-modalidad" class="campo-etiqueta">Modalidad de ruta</label>
+            <select id="ruta-modalidad" class="campo-entrada" required></select>
+
+            <!-- Límite máximo de peso en kilogramos para la ruta -->
+            <label for="ruta-max-kg" class="campo-etiqueta">Capacidad máxima (kg)</label>
+            <input type="number" id="ruta-max-kg" class="campo-entrada" min="1" max="2000" step="1" value="150">
+
+            <!-- Límite máximo de cantidad de paquetes para la ruta -->
+            <label for="ruta-max-paquetes" class="campo-etiqueta">Capacidad máxima (paquetes)</label>
+            <input type="number" id="ruta-max-paquetes" class="campo-entrada" min="1" max="100" step="1" value="10">
+          </div>
+
+          <div class="barra-acciones">
+            <button type="submit" id="btn-crear-ruta" class="btn-accion">Crear ruta</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- [CAMBIO M4]: Asignación de envíos disponibles a una ruta abierta y resumen de consolidación (RF-25 / RF-26) -->
+      <div class="desglose-panel">
+        <h3 class="subseccion-titulo">Asignar envío a ruta abierta</h3>
+        <div class="grupo-campos">
+          <!-- Selector de rutas que aún no han sido cerradas -->
+          <label for="sel-ruta-asignar" class="campo-etiqueta">Ruta abierta</label>
+          <select id="sel-ruta-asignar" class="campo-entrada"></select>
+
+          <!-- Selector de envíos pendientes compatibles -->
+          <label for="sel-envio-asignar" class="campo-etiqueta">Envío disponible</label>
+          <select id="sel-envio-asignar" class="campo-entrada"></select>
+        </div>
+
+        <div class="barra-acciones">
+          <button type="button" id="btn-asignar-envio-ruta" class="btn-accion">Asignar a ruta</button>
+          <button type="button" id="btn-consolidar-ruta" class="btn-secundario">Consolidar pendientes en ruta</button>
+        </div>
+
+        <!-- Muestra capacidad libre y ahorro por consolidación -->
         <p id="resumen-consolidacion" class="aviso-mensaje" aria-live="polite"></p>
       </div>
 
-      <div class="barra-acciones">
-        <button type="button" id="btn-consolidar-ruta" class="btn-accion">Consolidar envíos en ruta</button>
-      </div>
+      <!-- [CAMBIO M4]: Listado dinámico de rutas creadas con ahorro, capacidad, retiro de envíos y cierre en bloque (RF-26 a RF-28) -->
+      <div id="contenedor-rutas" class="desglose-panel" aria-live="polite"></div>
     </article>
 
     <article id="metricas" class="modulo-panel" data-rol="supervisor-operaciones" aria-labelledby="titulo-metricas">
@@ -269,6 +589,27 @@
   <footer class="app-footer site-footer">
     <small>&copy; EcoEnvíos S.A. — Logística sostenible.</small>
   </footer>
+
+  <!-- [INSERCIÓN M6-M7]: Diálogo modal accesible para cambiar el estado de un envío con bitácora y motivo (RF-36 / RF-37) -->
+  <dialog id="dlg-cambio-estado" class="modulo-panel" aria-labelledby="titulo-dlg-estado">
+    <form method="dialog" id="form-dlg-estado" class="form-envio">
+      <h3 id="titulo-dlg-estado" class="subseccion-titulo">Actualizar estado del envío</h3>
+      <p id="dlg-estado-guia" class="aviso-mensaje"></p>
+
+      <label for="dlg-nuevo-estado" class="campo-etiqueta">Nuevo estado</label>
+      <select id="dlg-nuevo-estado" class="campo-entrada"></select>
+
+      <label for="dlg-nota-estado" class="campo-etiqueta">Observación o motivo (obligatorio si es Devuelto)</label>
+      <input type="text" id="dlg-nota-estado" class="campo-entrada" maxlength="140" placeholder="Ej. Ingreso verificado en bodega central">
+
+      <p id="dlg-error-estado" class="mensaje-error" role="alert"></p>
+
+      <div class="barra-acciones">
+        <button type="button" id="btn-confirmar-cambio-estado" class="btn-accion">Guardar estado</button>
+        <button type="button" id="btn-cerrar-dlg-estado" class="btn-secundario">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Lógica modular en Vanilla JavaScript ES6+ -->
   <script type="module" src="src/main.js"></script>
