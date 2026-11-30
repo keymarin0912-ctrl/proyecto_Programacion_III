@@ -57,18 +57,7 @@ El proyecto utiliza módulos ES6 y carga `./datos/datos.json` de forma asíncron
 ### Pasos para ejecutar en local
 
 1. Clonar o descargar el repositorio en tu equipo y abrir una terminal en la carpeta raíz del proyecto:
-   ```bash
-   cd ruta/del/proyecto
-   ```
-2. Instalar las dependencias de desarrollo:
-   ```bash
-   npm install
-   ```
-3. Iniciar el servidor de desarrollo con Vite:
-   ```bash
-   npm run dev
-   ```
-4. Abrir en el navegador la dirección local que muestre Vite en la terminal (por ejemplo, `http://localhost:5173`).
+Para abrir  la pagina  y poder usarla, tienes que usar live server en visual studio code una vez tengas el documento descargado del repositorio.  ( Click derecho en index.html y selecciona "live server". Esto te va a brir el navegador  con la siguiente direccion: http://127.0.0.1:5500/index.html ). 
 
 ### Scripts disponibles en `package.json`
 - `npm run dev`: Inicia el servidor de desarrollo local.
