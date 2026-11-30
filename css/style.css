@@ -635,3 +635,103 @@ body {
     padding: var(--esp-4);
   }
 }
+
+/* ==========================================================================
+   [INSERCIÓN M6-M7]: Estilos complementarios para Seguimiento (M6) e Inventario (M7)
+   ========================================================================== */
+/* ==========================================================================
+   [INSERCIÓN M6-M7]: Estilos complementarios para Seguimiento (M6) e Inventario (M7)
+   ========================================================================== */
+.m7-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.m7-kpis strong {
+  display: block;
+  font-size: 1.5rem;
+  margin-top: 0.25rem;
+}
+
+.m7-sucursales-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.m7-sucursal-card {
+  border: 1px solid var(--color-borde, #2b4034);
+  border-radius: 0.75rem;
+  padding: 0.85rem;
+}
+
+.m7-barra--alerta {
+  background: var(--color-error, #ff7777) !important;
+}
+
+.m7-detalle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.m7-barra-fila {
+  display: grid;
+  grid-template-columns: 110px 1fr 32px;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.m6-ficha-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.m6-dato {
+  border: 1px solid var(--color-borde, #2b4034);
+  border-radius: 0.5rem;
+  padding: 0.6rem;
+}
+
+.m6-dato small {
+  display: block;
+  opacity: 0.8;
+}
+
+.m6-timeline {
+  border-left: 2px solid var(--color-primario, #42dc8c);
+  margin-left: 0.5rem;
+  padding-left: 1rem;
+}
+
+.m6-evento {
+  margin-bottom: 0.65rem;
+}
+
+.m6-evento small {
+  display: block;
+  opacity: 0.8;
+}
+
+.m6-filtros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.65rem;
+  align-items: end;
+  margin: 0.85rem 0;
+}
+
+.m6-badge-estado {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-borde, #2b4034);
+  font-size: 0.85em;
+}
