@@ -540,7 +540,7 @@ body {
    ========================================================================== */
 @media (min-width: 36rem) {
   .grupo-campos {
-    flex-direction: row;
+    display: grid;
     flex-wrap: wrap;
     align-items: center;
   }

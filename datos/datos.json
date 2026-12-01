@@ -33,13 +33,31 @@
       "capacidadBodegaKg": 800,
       "tarifaBase": 1600,
       "modalidadesDisponibles": ["bicicleta-carga", "furgoneta-electrica"]
+    },
+    {
+      "codigo": "PUN",
+      "nombre": "Puntarenas",
+      "provincia": "Puntarenas",
+      "capacidadBodegaKg": 650,
+      "tarifaBase": 1950,
+      "modalidadesDisponibles": ["furgoneta-electrica", "camion-hibrido"]
+    },
+    {
+      "codigo": "LIM",
+      "nombre": "Limón",
+      "provincia": "Limón",
+      "capacidadBodegaKg": 700,
+      "tarifaBase": 2050,
+      "modalidadesDisponibles": ["furgoneta-electrica", "camion-hibrido"]
     }
   ],
   "distanciasKm": {
-    "SJO": { "SJO": 0, "ALA": 20, "CAR": 23, "HER": 11 },
-    "ALA": { "SJO": 20, "ALA": 0, "CAR": 41, "HER": 13 },
-    "CAR": { "SJO": 23, "ALA": 41, "CAR": 0, "HER": 31 },
-    "HER": { "SJO": 11, "ALA": 13, "CAR": 31, "HER": 0 }
+    "SJO": { "SJO": 0, "ALA": 20, "CAR": 23, "HER": 11, "PUN": 98, "LIM": 158 },
+    "ALA": { "SJO": 20, "ALA": 0, "CAR": 41, "HER": 13, "PUN": 82, "LIM": 174 },
+    "CAR": { "SJO": 23, "ALA": 41, "CAR": 0, "HER": 31, "PUN": 120, "LIM": 136 },
+    "HER": { "SJO": 11, "ALA": 13, "CAR": 31, "HER": 0, "PUN": 94, "LIM": 163 },
+    "PUN": { "SJO": 98, "ALA": 82, "CAR": 120, "HER": 94, "PUN": 0, "LIM": 254 },
+    "LIM": { "SJO": 158, "ALA": 174, "CAR": 136, "HER": 163, "PUN": 254, "LIM": 0 }
   },
   "modalidades": [
     {
